@@ -1,0 +1,14 @@
+# Generated outputs
+output.pcap
+report.json
+report.md
+*.pyc
+__pycache__/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

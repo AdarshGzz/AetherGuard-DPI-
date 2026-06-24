@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AetherGuard - Deep Packet Inspection Engine</title>
+    <link rel="stylesheet" href="/index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="icon">🛡️</span>
+                <h1>AetherGuard</h1>
+                <span class="badge">DPI Engine v3.0</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-target="dashboard-view">📊 Dashboard</button>
+                <button class="nav-btn" data-target="rules-view">🛡️ Filtering Rules</button>
+                <button class="nav-btn" data-target="flows-view">🔌 Connections Table</button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <p>Status: <span class="status-online">● Online</span></p>
+                <p class="tech">Python & JavaScript Core</p>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <header class="top-bar">
+                <div class="view-title">
+                    <h2 id="current-view-title">System Dashboard</h2>
+                    <p id="current-view-desc">Monitor deep packet inspection statistics and analytics.</p>
+                </div>
+                
+                <div class="file-actions">
+                    <label for="pcap-upload" class="upload-btn">
+                        📥 Upload PCAP File
+                    </label>
+                    <input type="file" id="pcap-upload" accept=".pcap" style="display: none;">
+                    
+                    <button id="btn-download" class="download-btn" disabled>
+                        💾 Download Filtered PCAP
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="dashboard-view" class="view-panel active">
+                <div class="stat-cards-grid">
+                    <div class="stat-card">
+                        <h3>Total Packets</h3>
+                        <div class="value" id="val-total-packets">0</div>
+                        <div class="sub-label">Analyzed in pcap</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Forwarded Traffic</h3>
+                        <div class="value green" id="val-forwarded-packets">0</div>
+                        <div class="sub-label" id="val-forwarded-pct">0% of total</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Blocked / Dropped</h3>
+                        <div class="value red" id="val-blocked-packets">0</div>
+                        <div class="sub-label" id="val-blocked-pct">0% drop rate</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Active Flow Sessions</h3>
+                        <div class="value blue" id="val-active-flows">0</div>
+                        <div class="sub-label">Unique 5-tuples tracked</div>
+                    </div>
+                </div>
+
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <h3>Protocol Ratios</h3>
+                        <div class="chart-container">
+                            <div class="bar-chart" id="proto-chart">
+                                <!-- Dynamic Render -->
+                                <p class="placeholder-text">Upload a PCAP to render metrics.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Top Applications Detected</h3>
+                        <div class="chart-container">
+                            <div class="app-list" id="app-list-container">
+                                <p class="placeholder-text">Upload a PCAP to render metrics.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recent-alerts-card">
+                    <h3>Recent Blocked Logs</h3>
+                    <div class="blocked-logs-container" id="blocked-logs">
+                        <p class="placeholder-text">No packets blocked yet. Configure rules or upload a PCAP.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Rules View -->
+            <section id="rules-view" class="view-panel">
+                <div class="rules-workspace">
+                    <div class="rules-creator">
+                        <h3>Add Block Rule</h3>
+                        <form id="rule-form" class="rule-form">
+                            <div class="form-group">
+                                <label for="rule-type">Target Classification</label>
+                                <select id="rule-type">
+                                    <option value="app">Application (YouTube, Facebook, etc.)</option>
+                                    <option value="domain">Domain Name / Hostname Substring</option>
+                                    <option value="ip">IP Address (Source or Destination)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="rule-value">Rule Identifier</label>
+                                <input type="text" id="rule-value" placeholder="e.g. YouTube, 192.168.1.1, clickcease" required>
+                                <small>App names must match standard signatures. Domains check for substrings.</small>
+                            </div>
+                            <button type="submit" class="add-rule-btn">➕ Deploy Rule</button>
+                        </form>
+                    </div>
+                    
+                    <div class="rules-list-card">
+                        <h3>Active Security Rules</h3>
+                        <div class="rules-list" id="active-rules-list">
+                            <!-- Dynamic Rules -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Flows View -->
+            <section id="flows-view" class="view-panel">
+                <div class="flows-controls">
+                    <input type="text" id="flow-search" placeholder="🔍 Search flows by IP, Port, App, SNI...">
+                    <select id="flow-filter">
+                        <option value="all">Show All Connections</option>
+                        <option value="blocked">Show Blocked Only</option>
+                        <option value="allowed">Show Allowed Only</option>
+                    </select>
+                </div>
+                <div class="table-card">
+                    <table class="flow-table">
+                        <thead>
+                            <tr>
+                                <th>Source EndPoint</th>
+                                <th>Destination EndPoint</th>
+                                <th>Protocol</th>
+                                <th>SNI / Hostname</th>
+                                <th>App Identity</th>
+                                <th>Volume (Packets / Bytes)</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="flow-table-body">
+                            <tr>
+                                <td colspan="7" class="placeholder-cell">No PCAP analysis available. Please upload a PCAP file above.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <div id="loader" class="loader-overlay">
+        <div class="spinner"></div>
+        <p>AetherGuard is running Deep Packet Inspection...</p>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
